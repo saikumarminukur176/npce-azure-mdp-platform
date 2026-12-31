@@ -20,9 +20,6 @@ param privateEndpointSubnetPrefix string = '10.20.1.0/24'
 @description('Subnet CIDR delegated to Microsoft.DevOpsInfrastructure/pools.')
 param mdpSubnetPrefix string = '10.20.2.0/24'
 
-@description('Subnet CIDR for private application Virtual Machines.')
-param vmSubnetPrefix string = '10.20.3.0/24'
-
 @description('SQL Server administrator login.')
 param sqlAdminLogin string = 'sqladminuser'
 
@@ -38,16 +35,6 @@ param appServicePlanSku string = 'P1v3'
 
 @description('SQL Database SKU name.')
 param sqlSkuName string = 'GP_S_Gen5_1'
-
-@description('Virtual Machine SKU size.')
-param vmSize string = 'Standard_B2s'
-
-@description('Administrator username for the Linux Virtual Machine.')
-param vmAdminUsername string = 'azureuser'
-
-@description('SSH public key for the Linux Virtual Machine.')
-@secure()
-param vmSshPublicKey string
 
 @description('NP serviceName tag value used in Azure Policy and ADO service connection naming (ado-conn-sub-digitalservicep-t-<service>-01).')
 param serviceName string = 'npceapp'
@@ -88,7 +75,6 @@ module vnet '../../modules/network/vnet.bicep' = {
     addressPrefixes: vnetAddressPrefixes
     privateEndpointSubnetPrefix: privateEndpointSubnetPrefix
     mdpSubnetPrefix: mdpSubnetPrefix
-    vmSubnetPrefix: vmSubnetPrefix
     tags: baselineTags
   }
 }
@@ -126,20 +112,6 @@ module sqlDb '../../modules/application/sql-database.bicep' = {
     administratorLogin: sqlAdminLogin
     administratorLoginPassword: sqlAdminPassword
     skuName: sqlSkuName
-    tags: baselineTags
-  }
-}
-
-module vm '../../modules/application/virtual-machine.bicep' = {
-  name: 'deploy-vm-${environment}'
-  scope: appRg
-  params: {
-    vmName: 'vm-${workloadPrefix}-${environment}'
-    location: location
-    subnetId: vnet.outputs.vmSubnetId
-    vmSize: vmSize
-    adminUsername: vmAdminUsername
-    sshPublicKey: vmSshPublicKey
     tags: baselineTags
   }
 }
@@ -198,7 +170,3 @@ module peSql '../../modules/network/private-endpoint.bicep' = {
 output networkResourceGroupName string = networkRg.name
 output appResourceGroupName string = appRg.name
 output mdpSubnetId string = vnet.outputs.mdpSubnetId
-output vmSubnetId string = vnet.outputs.vmSubnetId
-output vmId string = vm.outputs.vmId
-output vmName string = vm.outputs.vmName
-output vmPrivateIpAddress string = vm.outputs.privateIpAddress

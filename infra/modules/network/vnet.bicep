@@ -13,8 +13,8 @@ param privateEndpointSubnetPrefix string
 @description('Subnet CIDR delegated to Microsoft.DevOpsInfrastructure/pools for Managed DevOps Pool agents.')
 param mdpSubnetPrefix string
 
-@description('Subnet CIDR for private application Virtual Machines.')
-param vmSubnetPrefix string
+@description('Subnet CIDR for private application Virtual Machines. Leave empty to skip creating snet-vms.')
+param vmSubnetPrefix string = ''
 
 @description('Enable baseline NSG deny rule at priority 4095 for SSH/RDP so Defender for Cloud JIT rules appear above it (NP Developer Guide Section 4.3).')
 param enableBastionJitBaselineDenyRule bool = true
@@ -25,56 +25,64 @@ param avdBastionSourceCidr string = '10.5.3.0/26'
 @description('Tags to apply to resources.')
 param tags object = {}
 
+var deployVmSubnet = !empty(vmSubnetPrefix)
+
 resource mdpNsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = {
   name: 'nsg-${vnetName}-mdp'
   location: location
   tags: tags
   properties: {
-    securityRules: [
-      {
-        name: 'AllowHttpsOutbound'
-        properties: {
-          priority: 100
-          direction: 'Outbound'
-          access: 'Allow'
-          protocol: 'Tcp'
-          sourcePortRange: '*'
-          destinationPortRange: '443'
-          sourceAddressPrefix: '*'
-          destinationAddressPrefix: 'Internet'
+    securityRules: concat(
+      [
+        {
+          name: 'AllowHttpsOutbound'
+          properties: {
+            priority: 100
+            direction: 'Outbound'
+            access: 'Allow'
+            protocol: 'Tcp'
+            sourcePortRange: '*'
+            destinationPortRange: '443'
+            sourceAddressPrefix: '*'
+            destinationAddressPrefix: 'Internet'
+          }
         }
-      }
-      {
-        name: 'AllowPrivateEndpointsOutbound'
-        properties: {
-          priority: 110
-          direction: 'Outbound'
-          access: 'Allow'
-          protocol: '*'
-          sourcePortRange: '*'
-          destinationPortRange: '*'
-          sourceAddressPrefix: mdpSubnetPrefix
-          destinationAddressPrefix: privateEndpointSubnetPrefix
+        {
+          name: 'AllowPrivateEndpointsOutbound'
+          properties: {
+            priority: 110
+            direction: 'Outbound'
+            access: 'Allow'
+            protocol: '*'
+            sourcePortRange: '*'
+            destinationPortRange: '*'
+            sourceAddressPrefix: mdpSubnetPrefix
+            destinationAddressPrefix: privateEndpointSubnetPrefix
+          }
         }
-      }
-      {
-        name: 'AllowVmSshOutbound'
-        properties: {
-          priority: 120
-          direction: 'Outbound'
-          access: 'Allow'
-          protocol: 'Tcp'
-          sourcePortRange: '*'
-          destinationPortRange: '22'
-          sourceAddressPrefix: mdpSubnetPrefix
-          destinationAddressPrefix: vmSubnetPrefix
-        }
-      }
-    ]
+      ],
+      deployVmSubnet
+        ? [
+            {
+              name: 'AllowVmSshOutbound'
+              properties: {
+                priority: 120
+                direction: 'Outbound'
+                access: 'Allow'
+                protocol: 'Tcp'
+                sourcePortRange: '*'
+                destinationPortRange: '22'
+                sourceAddressPrefix: mdpSubnetPrefix
+                destinationAddressPrefix: vmSubnetPrefix
+              }
+            }
+          ]
+        : []
+    )
   }
 }
 
-resource vmNsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = {
+resource vmNsg 'Microsoft.Network/networkSecurityGroups@2024-01-01' = if (deployVmSubnet) {
   name: 'nsg-${vnetName}-vm'
   location: location
   tags: tags
@@ -165,44 +173,50 @@ resource vnet 'Microsoft.Network/virtualNetworks@2024-01-01' = {
     addressSpace: {
       addressPrefixes: addressPrefixes
     }
-    subnets: [
-      {
-        name: 'snet-private-endpoints'
-        properties: {
-          addressPrefix: privateEndpointSubnetPrefix
-          networkSecurityGroup: {
-            id: peNsg.id
+    subnets: concat(
+      [
+        {
+          name: 'snet-private-endpoints'
+          properties: {
+            addressPrefix: privateEndpointSubnetPrefix
+            networkSecurityGroup: {
+              id: peNsg.id
+            }
+            privateEndpointNetworkPolicies: 'Enabled'
           }
-          privateEndpointNetworkPolicies: 'Enabled'
         }
-      }
-      {
-        name: 'snet-mdp-agents'
-        properties: {
-          addressPrefix: mdpSubnetPrefix
-          networkSecurityGroup: {
-            id: mdpNsg.id
+        {
+          name: 'snet-mdp-agents'
+          properties: {
+            addressPrefix: mdpSubnetPrefix
+            networkSecurityGroup: {
+              id: mdpNsg.id
+            }
+            delegations: [
+              {
+                name: 'Microsoft.DevOpsInfrastructure/pools'
+                properties: {
+                  serviceName: 'Microsoft.DevOpsInfrastructure/pools'
+                }
+              }
+            ]
           }
-          delegations: [
+        }
+      ],
+      deployVmSubnet
+        ? [
             {
-              name: 'Microsoft.DevOpsInfrastructure/pools'
+              name: 'snet-vms'
               properties: {
-                serviceName: 'Microsoft.DevOpsInfrastructure/pools'
+                addressPrefix: vmSubnetPrefix
+                networkSecurityGroup: {
+                  id: vmNsg.id
+                }
               }
             }
           ]
-        }
-      }
-      {
-        name: 'snet-vms'
-        properties: {
-          addressPrefix: vmSubnetPrefix
-          networkSecurityGroup: {
-            id: vmNsg.id
-          }
-        }
-      }
-    ]
+        : []
+    )
   }
 }
 
@@ -210,4 +224,4 @@ output vnetId string = vnet.id
 output vnetName string = vnet.name
 output privateEndpointSubnetId string = vnet.properties.subnets[0].id
 output mdpSubnetId string = vnet.properties.subnets[1].id
-output vmSubnetId string = vnet.properties.subnets[2].id
+output vmSubnetId string = deployVmSubnet ? vnet.properties.subnets[2].id : ''

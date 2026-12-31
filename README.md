@@ -53,7 +53,7 @@ npce-azure-mdp-platform/
 See [docs/architecture.md](docs/architecture.md) for full details and prerequisites.
 
 1. **NPCE Access Subscription** (`infra/subscriptions/npce-access/`) — deploys `rg-npce-devcenter` and the central Dev Center.
-2. **Application Subscriptions** (`app-prod`, `app-test`, `app-dev`) — deploys Network RGs (VNets + delegated MDP subnets + VM subnet + Private Endpoints), Application RGs (Storage, Web App, SQL Database, private Ubuntu Linux VM), and in `app-prod` the Dev Center Project RG (Dev Center Project + Azure Image Gallery).
+2. **Application Subscriptions** (`app-prod`, `app-test`, `app-dev`) — deploys Network RGs (VNets + delegated MDP subnets + Private Endpoints; plus `snet-vms` in `app-dev`), Application RGs (Storage, Web App, SQL Database; plus a private Ubuntu Linux VM in `app-dev`), and in `app-prod` the Dev Center Project RG (Dev Center Project + Azure Image Gallery).
 3. **Managed DevOps Pools** (`infra/subscriptions/managed-devops-pools/`) — deploys `mdp-npce-prod`, `mdp-npce-test`, and `mdp-npce-dev` injected into each environment's `snet-mdp-agents` subnet.
 
 ## Local Validation

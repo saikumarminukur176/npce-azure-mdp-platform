@@ -9,6 +9,9 @@ trigger:
       - infra/subscriptions/app-dev/**
       - pipelines/azure-devops/application/deploy-dev.yml
 
+variables:
+  - group: npce-sql-secrets
+
 extends:
   template: ../../templates/bicep-validate-deploy.yml
   parameters:

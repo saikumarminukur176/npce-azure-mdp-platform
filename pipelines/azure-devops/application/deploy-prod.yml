@@ -11,6 +11,9 @@ trigger:
       - infra/subscriptions/app-prod/**
       - pipelines/azure-devops/application/deploy-prod.yml
 
+variables:
+  - group: npce-sql-secrets
+
 extends:
   template: ../../templates/bicep-validate-deploy.yml
   parameters:

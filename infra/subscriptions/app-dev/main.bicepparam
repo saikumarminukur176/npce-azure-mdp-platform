@@ -14,6 +14,6 @@ param sqlAdminPassword = readEnvironmentVariable('SQL_ADMIN_PASSWORD_DEV', 'Chan
 param storageSkuName = 'Standard_LRS'
 param appServicePlanSku = 'S1'
 param sqlSkuName = 'GP_S_Gen5_1'
-param vmSize = 'Standard_B2s'
+param vmSize = 'Standard_B2als_v2'
 param vmAdminUsername = 'azureuser'
 param vmSshPublicKey = readEnvironmentVariable('VM_SSH_PUBLIC_KEY_DEV', 'ChangeMeInPipeline')

@@ -8,7 +8,7 @@ param location string = resourceGroup().location
 param subnetId string
 
 @description('VM SKU size.')
-param vmSize string = 'Standard_B2s'
+param vmSize string = 'Standard_B2als_v2'
 
 @description('Administrator username for the Linux VM.')
 param adminUsername string = 'azureuser'

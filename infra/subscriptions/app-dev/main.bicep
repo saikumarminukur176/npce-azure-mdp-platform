@@ -40,7 +40,7 @@ param appServicePlanSku string = 'S1'
 param sqlSkuName string = 'GP_S_Gen5_1'
 
 @description('Virtual Machine SKU size.')
-param vmSize string = 'Standard_B2s'
+param vmSize string = 'Standard_B2als_v2'
 
 @description('Administrator username for the Linux Virtual Machine.')
 param vmAdminUsername string = 'azureuser'

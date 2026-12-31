@@ -2,7 +2,7 @@ using './main.bicep'
 
 param environment = 'dev'
 param poolName = 'mdp-npce-dev'
-param location = 'westeurope'
+param location = 'swedencentral'
 param devCenterProjectResourceId = '/subscriptions/921c7cb7-6a8a-4d76-aea2-e6a72e5f4f98/resourceGroups/rg-npce-app-devcenter-project-prod/providers/Microsoft.DevCenter/projects/dcp-npce-app-prod'
 param azureDevOpsOrgUrl = 'https://dev.azure.com/saikumarminukuri'
 param azureDevOpsProjects = [

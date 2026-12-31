@@ -19,7 +19,7 @@ extends:
   parameters:
     azureServiceConnection: 'sc-app-prod-subscription'
     deploymentScope: 'subscription'
-    location: 'westeurope'
+    location: 'swedencentral'
     templateFile: 'infra/subscriptions/app-prod/main.bicep'
     parametersFile: 'infra/subscriptions/app-prod/main.bicepparam'
     environmentName: 'Application-Production'

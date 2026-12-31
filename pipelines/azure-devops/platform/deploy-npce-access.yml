@@ -13,7 +13,7 @@ extends:
   parameters:
     azureServiceConnection: 'sc-npce-access-subscription'
     deploymentScope: 'subscription'
-    location: 'westeurope'
+    location: 'swedencentral'
     templateFile: 'infra/subscriptions/npce-access/main.bicep'
     parametersFile: 'infra/subscriptions/npce-access/main.bicepparam'
     environmentName: 'NPCE-Access-Platform'

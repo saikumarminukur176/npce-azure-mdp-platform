@@ -17,7 +17,7 @@ extends:
   parameters:
     azureServiceConnection: 'sc-app-test-subscription'
     deploymentScope: 'subscription'
-    location: 'westeurope'
+    location: 'swedencentral'
     templateFile: 'infra/subscriptions/app-test/main.bicep'
     parametersFile: 'infra/subscriptions/app-test/main.bicepparam'
     environmentName: 'Application-Test'

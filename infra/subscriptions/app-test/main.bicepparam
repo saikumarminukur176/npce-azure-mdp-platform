@@ -1,7 +1,7 @@
 using './main.bicep'
 
 param environment = 'test'
-param location = 'westeurope'
+param location = 'swedencentral'
 param workloadPrefix = 'npce-app'
 param vnetAddressPrefixes = [
   '10.20.0.0/16'

@@ -22,7 +22,7 @@ variables:
   - name: resourceGroupName
     value: 'rg-npce-app-devcenter-project-prod'
   - name: location
-    value: 'westeurope'
+    value: 'swedencentral'
 
 extends:
   template: ../../templates/bicep-validate-deploy.yml

@@ -1,0 +1,19 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/modules/dev-center/**
+      - infra/subscriptions/npce-access/**
+      - pipelines/azure-devops/platform/deploy-npce-access.yml
+
+extends:
+  template: ../../templates/bicep-validate-deploy.yml
+  parameters:
+    azureServiceConnection: 'sc-npce-access-subscription'
+    deploymentScope: 'subscription'
+    location: 'westeurope'
+    templateFile: 'infra/subscriptions/npce-access/main.bicep'
+    parametersFile: 'infra/subscriptions/npce-access/main.bicepparam'
+    environmentName: 'NPCE-Access-Platform'

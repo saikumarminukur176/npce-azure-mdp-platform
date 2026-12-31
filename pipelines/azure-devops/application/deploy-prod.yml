@@ -1,0 +1,23 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/modules/network/**
+      - infra/modules/application/**
+      - infra/modules/dev-center-project/**
+      - infra/modules/image-gallery/**
+      - infra/subscriptions/app-prod/**
+      - pipelines/azure-devops/application/deploy-prod.yml
+
+extends:
+  template: ../../templates/bicep-validate-deploy.yml
+  parameters:
+    azureServiceConnection: 'sc-app-prod-subscription'
+    deploymentScope: 'subscription'
+    location: 'westeurope'
+    templateFile: 'infra/subscriptions/app-prod/main.bicep'
+    parametersFile: 'infra/subscriptions/app-prod/main.bicepparam'
+    environmentName: 'Application-Production'
+    poolName: 'mdp-npce-prod'

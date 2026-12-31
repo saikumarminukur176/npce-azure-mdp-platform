@@ -1,0 +1,36 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/modules/managed-devops-pool/**
+      - infra/subscriptions/managed-devops-pools/**
+      - pipelines/azure-devops/platform/deploy-mdp-pools.yml
+
+parameters:
+  - name: targetEnvironment
+    displayName: 'Target Managed DevOps Pool Environment'
+    type: string
+    default: 'dev'
+    values:
+      - dev
+      - test
+      - prod
+
+variables:
+  - name: resourceGroupName
+    value: 'rg-npce-app-devcenter-project-prod'
+  - name: location
+    value: 'westeurope'
+
+extends:
+  template: ../../templates/bicep-validate-deploy.yml
+  parameters:
+    azureServiceConnection: 'sc-mdp-management'
+    deploymentScope: 'resourceGroup'
+    resourceGroupName: $(resourceGroupName)
+    location: $(location)
+    templateFile: 'infra/subscriptions/managed-devops-pools/main.bicep'
+    parametersFile: 'infra/subscriptions/managed-devops-pools/${{ parameters.targetEnvironment }}.bicepparam'
+    environmentName: 'MDP-Pool-${{ parameters.targetEnvironment }}'

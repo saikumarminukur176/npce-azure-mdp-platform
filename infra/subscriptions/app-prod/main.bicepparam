@@ -1,0 +1,16 @@
+using './main.bicep'
+
+param environment = 'prod'
+param location = 'westeurope'
+param workloadPrefix = 'npce-app'
+param vnetAddressPrefixes = [
+  '10.10.0.0/16'
+]
+param privateEndpointSubnetPrefix = '10.10.1.0/24'
+param mdpSubnetPrefix = '10.10.2.0/24'
+param centralDevCenterId = '/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/rg-npce-devcenter/providers/Microsoft.DevCenter/devcenters/dc-npce-platform'
+param sqlAdminLogin = 'sqladminuser'
+param sqlAdminPassword = readEnvironmentVariable('SQL_ADMIN_PASSWORD_PROD', 'ChangeMeInPipeline!123')
+param storageSkuName = 'Standard_ZRS'
+param appServicePlanSku = 'P1v3'
+param sqlSkuName = 'GP_S_Gen5_2'

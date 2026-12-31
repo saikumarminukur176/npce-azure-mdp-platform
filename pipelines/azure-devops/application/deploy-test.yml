@@ -1,0 +1,21 @@
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/modules/network/**
+      - infra/modules/application/**
+      - infra/subscriptions/app-test/**
+      - pipelines/azure-devops/application/deploy-test.yml
+
+extends:
+  template: ../../templates/bicep-validate-deploy.yml
+  parameters:
+    azureServiceConnection: 'sc-app-test-subscription'
+    deploymentScope: 'subscription'
+    location: 'westeurope'
+    templateFile: 'infra/subscriptions/app-test/main.bicep'
+    parametersFile: 'infra/subscriptions/app-test/main.bicepparam'
+    environmentName: 'Application-Test'
+    poolName: 'mdp-npce-test'

@@ -1,0 +1,106 @@
+parameters:
+  - name: azureServiceConnection
+    type: string
+  - name: deploymentScope
+    type: string
+    values:
+      - subscription
+      - resourceGroup
+  - name: resourceGroupName
+    type: string
+    default: ''
+  - name: location
+    type: string
+  - name: templateFile
+    type: string
+  - name: parametersFile
+    type: string
+  - name: environmentName
+    type: string
+  - name: poolName
+    type: string
+    default: ''
+
+stages:
+  - stage: Validate
+    displayName: 'Lint & Validate Bicep'
+    jobs:
+      - job: ValidateBicep
+        displayName: 'Validate ${{ parameters.templateFile }}'
+        ${{ if ne(parameters.poolName, '') }}:
+          pool:
+            name: ${{ parameters.poolName }}
+        ${{ else }}:
+          pool:
+            vmImage: 'ubuntu-latest'
+        steps:
+          - task: AzureCLI@2
+            displayName: 'Bicep Build & What-If'
+            inputs:
+              azureSubscription: ${{ parameters.azureServiceConnection }}
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                set -euo pipefail
+                echo "==> Building Bicep template..."
+                az bicep build --file "${{ parameters.templateFile }}"
+
+                if [ "${{ parameters.deploymentScope }}" = "subscription" ]; then
+                  echo "==> Running subscription-scope what-if..."
+                  az deployment sub what-if \
+                    --location "${{ parameters.location }}" \
+                    --template-file "${{ parameters.templateFile }}" \
+                    --parameters "${{ parameters.parametersFile }}"
+                else
+                  if [ "$(az group exists --name "${{ parameters.resourceGroupName }}")" = "true" ]; then
+                    echo "==> Running resource-group-scope what-if..."
+                    az deployment group what-if \
+                      --resource-group "${{ parameters.resourceGroupName }}" \
+                      --template-file "${{ parameters.templateFile }}" \
+                      --parameters "${{ parameters.parametersFile }}"
+                  else
+                    echo "==> Resource group '${{ parameters.resourceGroupName }}' does not exist yet; skipping what-if."
+                  fi
+                fi
+
+  - stage: Deploy
+    displayName: 'Deploy to ${{ parameters.environmentName }}'
+    dependsOn: Validate
+    condition: succeeded()
+    jobs:
+      - deployment: DeployInfra
+        displayName: 'Deploy ${{ parameters.templateFile }}'
+        environment: ${{ parameters.environmentName }}
+        ${{ if ne(parameters.poolName, '') }}:
+          pool:
+            name: ${{ parameters.poolName }}
+        ${{ else }}:
+          pool:
+            vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: AzureCLI@2
+                  displayName: 'Execute Bicep Deployment'
+                  inputs:
+                    azureSubscription: ${{ parameters.azureServiceConnection }}
+                    scriptType: 'bash'
+                    scriptLocation: 'inlineScript'
+                    inlineScript: |
+                      set -euo pipefail
+                      if [ "${{ parameters.deploymentScope }}" = "subscription" ]; then
+                        az deployment sub create \
+                          --location "${{ parameters.location }}" \
+                          --template-file "${{ parameters.templateFile }}" \
+                          --parameters "${{ parameters.parametersFile }}"
+                      else
+                        az group create \
+                          --name "${{ parameters.resourceGroupName }}" \
+                          --location "${{ parameters.location }}"
+                        az deployment group create \
+                          --resource-group "${{ parameters.resourceGroupName }}" \
+                          --template-file "${{ parameters.templateFile }}" \
+                          --parameters "${{ parameters.parametersFile }}"
+                      fi

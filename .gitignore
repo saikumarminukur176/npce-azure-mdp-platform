@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled ARM templates
+*.json
+!**/package.json
+
+# Environment & secrets
+.env
+*.local.bicepparam
+*.secret.*
+
+# IDE
+.vscode/
+.idea/

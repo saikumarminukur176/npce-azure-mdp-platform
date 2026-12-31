@@ -8,7 +8,7 @@ param azureDevOpsOrgUrl = 'https://dev.azure.com/saikumarminukuri'
 param azureDevOpsProjects = [
   'BicepTeam'
 ]
-param maximumConcurrency = 4
-param agentVmSize = 'Standard_D2ads_v5'
+param maximumConcurrency = 2
+param agentVmSize = 'Standard_D2ds_v5'
 param standbyAgentCount = 1
 param vnetSubnetId = '/subscriptions/921c7cb7-6a8a-4d76-aea2-e6a72e5f4f98/resourceGroups/rg-npce-app-network-dev/providers/Microsoft.Network/virtualNetworks/vnet-npce-app-dev/subnets/snet-mdp-agents'

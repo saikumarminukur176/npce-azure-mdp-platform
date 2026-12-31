@@ -12,5 +12,5 @@ param centralDevCenterId = '/subscriptions/921c7cb7-6a8a-4d76-aea2-e6a72e5f4f98/
 param sqlAdminLogin = 'sqladminuser'
 param sqlAdminPassword = readEnvironmentVariable('SQL_ADMIN_PASSWORD_PROD', 'ChangeMeInPipeline!123')
 param storageSkuName = 'Standard_ZRS'
-param appServicePlanSku = 'P1v3'
+param appServicePlanSku = 'S1'
 param sqlSkuName = 'GP_S_Gen5_2'

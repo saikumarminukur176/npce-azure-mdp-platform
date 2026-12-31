@@ -25,7 +25,7 @@
 
 ## Prerequisites Before Deployment
 
-- Replace placeholder subscription IDs (`00000000-0000-0000-0000-00000000000x`) and `NPCE-ORG` in the `.bicepparam` files.
+- Subscription ID is configured as `921c7cb7-6a8a-4d76-aea2-e6a72e5f4f98` in the `.bicepparam` files (replace `NPCE-ORG` with your Azure DevOps organization name; split subscription IDs per environment if using separate subscriptions).
 - Register the `Microsoft.DevOpsInfrastructure` and `Microsoft.DevCenter` resource providers in the target subscriptions.
 - Grant the `DevOpsInfrastructure` service principal `Network Contributor` on each environment's `snet-mdp-agents` subnet so VNet injection succeeds.
 - Configure Azure DevOps service connections (`sc-npce-access-subscription`, `sc-mdp-management`, `sc-app-dev-subscription`, `sc-app-test-subscription`, `sc-app-prod-subscription`) and pipeline secret variables (`SQL_ADMIN_PASSWORD_DEV`, `SQL_ADMIN_PASSWORD_TEST`, `SQL_ADMIN_PASSWORD_PROD`).

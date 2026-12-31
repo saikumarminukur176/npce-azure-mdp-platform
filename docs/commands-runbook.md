@@ -97,9 +97,9 @@ export AZURE_DEVOPS_EXT_AZURE_RM_SERVICE_PRINCIPAL_KEY="$SP_SECRET"
 for SC_NAME in \
   sc-npce-access-subscription \
   sc-mdp-management \
-  sc-app-dev-subscription \
-  sc-app-test-subscription \
-  sc-app-prod-subscription; do
+  ado-conn-sub-digitalservicep-d-npceapp-01 \
+  ado-conn-sub-digitalservicep-t-npceapp-01 \
+  ado-conn-sub-digitalservicep-p-npceapp-01; do
   SC_ID=$(az devops service-endpoint azurerm create \
     --org "$ADO_ORG" \
     --project "$ADO_PROJECT" \
@@ -144,6 +144,10 @@ VG_ID=$(az pipelines variable-group create \
 az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "SQL_ADMIN_PASSWORD_DEV"  --value "$PW_DEV"  --secret true --output none
 az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "SQL_ADMIN_PASSWORD_TEST" --value "$PW_TEST" --secret true --output none
 az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "SQL_ADMIN_PASSWORD_PROD" --value "$PW_PROD" --secret true --output none
+# Also add SSH public keys for the private Linux VMs in each environment:
+# az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "VM_SSH_PUBLIC_KEY_DEV"  --value "$(cat ~/.ssh/id_ed25519.pub)" --secret true --output none
+# az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "VM_SSH_PUBLIC_KEY_TEST" --value "$(cat ~/.ssh/id_ed25519.pub)" --secret true --output none
+# az pipelines variable-group variable create --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "VM_SSH_PUBLIC_KEY_PROD" --value "$(cat ~/.ssh/id_ed25519.pub)" --secret true --output none
 az pipelines variable-group variable delete --org "$ADO_ORG" --project "$ADO_PROJECT" --group-id "$VG_ID" --name "placeholder" --yes --output none
 
 unset PW_DEV PW_TEST PW_PROD

@@ -1,0 +1,203 @@
+# NP Baseline Dev Box (SDE) Image Definition
+# Reference: NP Developer Guide v1.4, Section 2.2 (Image Definitions) & Section 2.3 (Applications)
+#
+# Repository location required by NP:
+#   Org/Repo : https://dev.azure.com/PDSPlatform/<Project Name>/_git/DevCenter
+#   Branch   : main  (changes are NOT picked up until merged to main)
+#   Path     : imageDefinitions/imagedefinition.yaml
+#   Sync     : Automatic every 30 minutes, or manual sync in Azure DevCenter -> Project Catalog blade
+#
+# Security & Compliance Rules:
+#   - Local admin credentials are NOT issued to developers on Dev Boxes.
+#   - Use `userTasks:` below for all software installations and customizations.
+#   - After first login, reboot the Dev Box once so custom userTasks (and WSL 2) finish cleanly.
+#   - ALL applications listed here must be reviewed by your aligned first-line risk specialist
+#     from the digitalservice Secure Systems Development Team.
+#   - Third-party tools requiring separate licensing are intentionally placed in a commented,
+#     gated section below until licensing and risk approval are confirmed.
+
+$schema: "1.0"
+name: "npce-platform-engineer-devbox"
+image: "microsoftwindowsdesktop_windows-ent-cpc_win11-24h2-ent-cpc"
+description: "NP baseline Dev Box image for Azure Enterprise platform/DevOps engineers with AKS, Bicep, Python, WSL2, and Azure DevOps tooling."
+
+# ==============================================================================
+# SECTION A: Azure Enterprise Included Tools & Developer CLIs (Active)
+# ==============================================================================
+userTasks:
+  # --- Core DevOps & Scripting ---
+  - name: ~/winget
+    description: Install PowerShell 7
+    parameters:
+      package: Microsoft.PowerShell
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install Visual Studio Code
+    parameters:
+      package: Microsoft.VisualStudioCode
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install Git for Windows (HTTPS + OAuth credential manager per NP Section 5.1)
+    parameters:
+      package: Git.Git
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install GitHub Desktop (Git Desktop)
+    parameters:
+      package: GitHub.GitHubDesktop
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install Python 3
+    parameters:
+      package: Python.Python.3.12
+      runAsUser: true
+
+  # --- Azure Enterprise Clients ---
+  - name: ~/winget
+    description: Install Azure CLI (supports AKS, Key Vault Premium, Managed HSM, Monitor, Defender, Redis, PostgreSQL, Azure Repos)
+    parameters:
+      package: Microsoft.AzureCLI
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install Azure Storage Explorer (also available on AVD hosts per NP Section 2.3)
+    parameters:
+      package: Microsoft.AzureStorageExplorer
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install OpenSSL (example custom app from NP Developer Guide Section 2.3)
+    parameters:
+      package: ShiningLight.OpenSSL.Light
+      runAsUser: true
+
+  # --- Kubernetes & GitOps (AKS / ArgoCD) ---
+  - name: ~/winget
+    description: Install kubectl CLI for AKS management
+    parameters:
+      package: Kubernetes.kubectl
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install kubelogin for Entra ID authentication to AKS
+    parameters:
+      package: Microsoft.Azure.Kubelogin
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install Helm CLI for Kubernetes packaging
+    parameters:
+      package: Helm.Helm
+      runAsUser: true
+
+  - name: ~/winget
+    description: Install ArgoCD CLI for GitOps management
+    parameters:
+      package: Argoproj.ArgoCD
+      runAsUser: true
+
+  # --- Database Client Tooling (Azure Database for PostgreSQL Flexible Server) ---
+  - name: ~/winget
+    description: Install PostgreSQL client tools (psql) for connecting to PostgreSQL Flexible Server via Private Endpoint / SAP
+    parameters:
+      package: PostgreSQL.PostgreSQL.16
+      runAsUser: true
+
+  # --- Bicep CLI, Azure CLI Extensions, Git HTTPS/OAuth & VS Code Extensions ---
+  - name: ~/powershell
+    description: Configure Bicep CLI, Azure CLI extensions for Enterprise PaaS services, Git HTTPS policy, and VS Code extensions
+    parameters:
+      command: |
+        # Bicep CLI
+        az bicep install
+
+        # Azure CLI extensions covering Azure Enterprise PaaS services in this project
+        # (These services are cloud-hosted and provisioned via Bicep/CLI, not installed as local binaries.)
+        az extension add --name azure-devops --yes         # Azure Repos & ADO Pipelines
+        az extension add --name rdbms-connect --yes        # Azure Database for PostgreSQL Flexible Server
+        az extension add --name redisenterprise --yes      # Azure Managed Redis / Redis Cache Enterprise
+        az extension add --name security --yes             # Microsoft Defender for Cloud
+        # Built-in CLI groups (no extension required):
+        #   az aks       -> Azure Kubernetes Service (AKS)
+        #   az keyvault  -> Azure Key Vault Premium & Azure Managed HSM
+        #   az monitor   -> Azure Monitor
+        #   az redis     -> Azure Cache for Redis
+
+        # Enforce HTTPS + OAuth for Azure Repos (NP Developer Guide Section 5.1)
+        git config --global credential.helper manager
+        git config --global url."https://dev.azure.com/".insteadOf "git@ssh.dev.azure.com:v3/"
+
+        # VS Code extensions for Bicep, Kubernetes, Azure Repos & Python
+        code --install-extension ms-azuretools.vscode-bicep --force
+        code --install-extension ms-kubernetes-tools.vscode-kubernetes-tools --force
+        code --install-extension ms-azure-devops.azure-pipelines --force
+        code --install-extension ms-python.python --force
+        code --install-extension ms-azuretools.vscode-azureresourcegroups --force
+
+  # --- WSL 2 & build-essential (Linux build toolchain) ---
+  # NOTE: WSL 2 kernel/features require elevation and a reboot. In NP Dev Box,
+  # verify nested virtualization and WSL 2 feature enablement are permitted by policy
+  # before running; `build-essential` is installed inside the WSL 2 Ubuntu distro.
+  - name: ~/powershell
+    description: Prepare WSL 2 and install build-essential inside Ubuntu (requires policy allowance + reboot)
+    parameters:
+      command: |
+        if (Get-Command wsl.exe -ErrorAction SilentlyContinue) {
+          wsl.exe --set-default-version 2
+          wsl.exe --install -d Ubuntu --no-launch
+          # Once Ubuntu finishes initializing after reboot, run inside WSL 2:
+          #   sudo apt-get update && sudo apt-get install -y build-essential python3 python3-pip
+        } else {
+          Write-Host "WSL 2 is not yet enabled on this base image. Request enablement via NP DevCenter template."
+        }
+
+# ==============================================================================
+# SECTION B: Azure Enterprise Cloud Services (Provisioned in Azure via Bicep)
+# ==============================================================================
+# The items below are Azure-hosted PaaS services included in an Azure Enterprise
+# subscription — they are NOT installed onto the Dev Box OS. Developers manage
+# them using Azure CLI / Portal / Private Endpoints / Secure Admin Platform:
+#   - AKS (Azure Kubernetes Service)
+#   - Azure Database for PostgreSQL (Flexible Server)
+#   - Azure Managed Redis / Azure Cache for Redis
+#   - Azure Key Vault Premium
+#   - Azure Managed HSM
+#   - Azure Monitor
+#   - Microsoft Defender for Cloud
+#   - Azure Repos (https://dev.azure.com/digitalservicePlatform)
+
+# ==============================================================================
+# SECTION C: Third-Party Tools Requiring Separate Licensing & Risk Approval
+# (COMMENTED OUT BY DEFAULT — Enable ONLY after licensing + NP security review)
+# ==============================================================================
+# Per NP Developer Guide v1.4 Section 2.3 & Section 9:
+#   - Confirm separate commercial/support licensing (not included in Azure Enterprise sub).
+#   - Obtain approval from your digitalservice Secure Systems Development Team risk specialist.
+#   - For AI coding assistants (Claude Code), confirm conditional access and data-egress rules
+#     so NO live policing data or restricted configs leave the NP boundary.
+#
+#   - name: ~/winget
+#     description: "[REQUIRES LICENSE + RISK REVIEW] SonarQube Community / Scanner CLI"
+#     parameters:
+#       package: SonarSource.SonarScannerCLI
+#       runAsUser: true
+#
+#   - name: ~/powershell
+#     description: "[REQUIRES LICENSE + RISK REVIEW] Elasticsearch & Kibana (typically hosted in AKS/VM rather than on Dev Box)"
+#     parameters:
+#       command: |
+#         # Deploy Elasticsearch & Kibana inside your private AKS/VM environment
+#         # using Helm charts and approved internal container images in ACR.
+#         Write-Host "Elasticsearch/Kibana are server workloads; deploy via Helm into private AKS/ACR."
+#
+#   - name: ~/powershell
+#     description: "[REQUIRES LICENSE + RISK REVIEW + DATA-EGRESS APPROVAL] Claude Code CLI"
+#     parameters:
+#       command: |
+#         # Install only after separate licensing & NP data-egress sign-off.
+#         # npm install -g @anthropic-ai/claude-code
+#         Write-Host "Claude Code requires separate license and NP security approval."

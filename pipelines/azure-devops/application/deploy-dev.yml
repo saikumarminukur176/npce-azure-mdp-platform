@@ -15,9 +15,11 @@ variables:
 extends:
   template: ../../templates/bicep-validate-deploy.yml
   parameters:
-    azureServiceConnection: 'sc-app-dev-subscription'
+    # NP Developer Guide v1.4 Section 5.2: ado-conn-sub-digitalservicep-<env>-<service>-01 (d=dev, t=test, s=stage, p=prod)
+    # First run requires PIM Group role ending in 'pipelineapprovers' + ADO 'Re-evaluate permissions'.
+    azureServiceConnection: 'ado-conn-sub-digitalservicep-d-npceapp-01'
     deploymentScope: 'subscription'
-    location: 'swedencentral'
+    location: 'swedencentral' # NP baseline UK region: 'uksouth' (or 'ukwest')
     templateFile: 'infra/subscriptions/app-dev/main.bicep'
     parametersFile: 'infra/subscriptions/app-dev/main.bicepparam'
     environmentName: 'Application-Development'

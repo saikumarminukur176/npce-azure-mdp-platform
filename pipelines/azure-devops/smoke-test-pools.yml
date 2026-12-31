@@ -1,0 +1,53 @@
+trigger: none
+
+stages:
+  - stage: SmokeTestPools
+    displayName: 'Smoke Test All Managed DevOps Pools'
+    jobs:
+      - job: TestDevPool
+        displayName: 'Test mdp-npce-dev'
+        pool:
+          name: 'mdp-npce-dev'
+        steps:
+          - script: |
+              set -euo pipefail
+              echo "Agent: $(Agent.Name) | Pool: mdp-npce-dev"
+              hostname -f
+              ip -4 addr show | grep inet
+              echo "Checking private DNS resolution for Azure PaaS..."
+              nslookup stdevjeamoisdmmhu.blob.core.windows.net || true
+              nslookup app-npce-app-dev-jeamoi.azurewebsites.net || true
+              nslookup sql-npce-app-dev-jeamoi.database.windows.net || true
+            displayName: 'Verify Dev agent network & Private DNS'
+
+      - job: TestTestPool
+        displayName: 'Test mdp-npce-test'
+        pool:
+          name: 'mdp-npce-test'
+        steps:
+          - script: |
+              set -euo pipefail
+              echo "Agent: $(Agent.Name) | Pool: mdp-npce-test"
+              hostname -f
+              ip -4 addr show | grep inet
+              echo "Checking private DNS resolution for Azure PaaS..."
+              nslookup sttest3ztosva2nlmg.blob.core.windows.net || true
+              nslookup app-npce-app-test-3ztosv.azurewebsites.net || true
+              nslookup sql-npce-app-test-3ztosv.database.windows.net || true
+            displayName: 'Verify Test agent network & Private DNS'
+
+      - job: TestProdPool
+        displayName: 'Test mdp-npce-prod'
+        pool:
+          name: 'mdp-npce-prod'
+        steps:
+          - script: |
+              set -euo pipefail
+              echo "Agent: $(Agent.Name) | Pool: mdp-npce-prod"
+              hostname -f
+              ip -4 addr show | grep inet
+              echo "Checking private DNS resolution for Azure PaaS..."
+              nslookup stprodj73xc5p4syjy.blob.core.windows.net || true
+              nslookup app-npce-app-prod-j73xc5.azurewebsites.net || true
+              nslookup sql-npce-app-prod-j73xc5.database.windows.net || true
+            displayName: 'Verify Prod agent network & Private DNS'

@@ -17,12 +17,16 @@ variables:
 extends:
   template: ../../templates/bicep-validate-deploy.yml
   parameters:
-    # NP Developer Guide v1.4 Section 5.2: ado-conn-sub-digitalservicep-<env>-<service>-01 (d=dev, t=test, s=stage, p=prod)
-    # Prod SC can ONLY target the Prod subscription. First run requires 'pipelineapprovers' PIM + 'Re-evaluate permissions'.
-    azureServiceConnection: 'ado-conn-sub-digitalservicep-p-npceapp-01'
+    # Sandbox connection: 'sc-app-prod-subscription'
+    # NP Developer Guide v1.4 Section 5.2 naming pattern: ado-conn-sub-digitalservicep-p-npceapp-01
+    # Prod SC can ONLY target the Prod subscription. First run in NP requires 'pipelineapprovers' PIM + 'Re-evaluate permissions'.
+    azureServiceConnection: 'sc-app-prod-subscription'
     deploymentScope: 'subscription'
     location: 'swedencentral' # NP baseline UK region: 'uksouth' (or 'ukwest')
     templateFile: 'infra/subscriptions/app-prod/main.bicep'
     parametersFile: 'infra/subscriptions/app-prod/main.bicepparam'
     environmentName: 'Application-Production'
     poolName: 'mdp-npce-prod'
+    envVars:
+      SQL_ADMIN_PASSWORD_PROD: $(SQL_ADMIN_PASSWORD_PROD)
+      VM_SSH_PUBLIC_KEY_PROD: $(VM_SSH_PUBLIC_KEY_PROD)

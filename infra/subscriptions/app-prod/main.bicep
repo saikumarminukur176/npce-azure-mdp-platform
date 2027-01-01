@@ -20,6 +20,9 @@ param privateEndpointSubnetPrefix string = '10.10.1.0/24'
 @description('Subnet CIDR delegated to Microsoft.DevOpsInfrastructure/pools.')
 param mdpSubnetPrefix string = '10.10.2.0/24'
 
+@description('Subnet CIDR for private application Virtual Machines.')
+param vmSubnetPrefix string = '10.10.3.0/24'
+
 @description('Resource ID of the central Dev Center in the NPCE Access Subscription.')
 param centralDevCenterId string
 
@@ -38,6 +41,16 @@ param appServicePlanSku string = 'P1v3'
 
 @description('SQL Database SKU name.')
 param sqlSkuName string = 'GP_S_Gen5_2'
+
+@description('Virtual Machine SKU size.')
+param vmSize string = 'Standard_D2as_v5'
+
+@description('Administrator username for the Linux Virtual Machine.')
+param vmAdminUsername string = 'azureuser'
+
+@description('SSH public key for the Linux Virtual Machine.')
+@secure()
+param vmSshPublicKey string
 
 @description('NP serviceName tag value used in Azure Policy and ADO service connection naming (ado-conn-sub-digitalservicep-p-<service>-01).')
 param serviceName string = 'npceapp'
@@ -87,6 +100,7 @@ module vnet '../../modules/network/vnet.bicep' = {
     addressPrefixes: vnetAddressPrefixes
     privateEndpointSubnetPrefix: privateEndpointSubnetPrefix
     mdpSubnetPrefix: mdpSubnetPrefix
+    vmSubnetPrefix: vmSubnetPrefix
     tags: baselineTags
   }
 }
@@ -124,6 +138,20 @@ module sqlDb '../../modules/application/sql-database.bicep' = {
     administratorLogin: sqlAdminLogin
     administratorLoginPassword: sqlAdminPassword
     skuName: sqlSkuName
+    tags: baselineTags
+  }
+}
+
+module vm '../../modules/application/virtual-machine.bicep' = {
+  name: 'deploy-vm-${environment}'
+  scope: appRg
+  params: {
+    vmName: 'vm-${workloadPrefix}-${environment}'
+    location: location
+    subnetId: vnet.outputs.vmSubnetId
+    vmSize: vmSize
+    adminUsername: vmAdminUsername
+    sshPublicKey: vmSshPublicKey
     tags: baselineTags
   }
 }
@@ -204,5 +232,9 @@ output networkResourceGroupName string = networkRg.name
 output appResourceGroupName string = appRg.name
 output devCenterProjectResourceGroupName string = devCenterProjectRg.name
 output mdpSubnetId string = vnet.outputs.mdpSubnetId
+output vmSubnetId string = vnet.outputs.vmSubnetId
+output vmId string = vm.outputs.vmId
+output vmName string = vm.outputs.vmName
+output vmPrivateIpAddress string = vm.outputs.privateIpAddress
 output devCenterProjectId string = devCenterProject.outputs.devCenterProjectId
 output imageGalleryId string = imageGallery.outputs.galleryId

@@ -30,82 +30,69 @@ userTasks:
     description: Install PowerShell 7
     parameters:
       package: Microsoft.PowerShell
-      runAsUser: true
 
   - name: ~/winget
     description: Install Visual Studio Code
     parameters:
       package: Microsoft.VisualStudioCode
-      runAsUser: true
 
   - name: ~/winget
     description: Install Git for Windows (HTTPS + OAuth credential manager per NP Section 5.1)
     parameters:
       package: Git.Git
-      runAsUser: true
 
   - name: ~/winget
     description: Install GitHub Desktop (Git Desktop)
     parameters:
       package: GitHub.GitHubDesktop
-      runAsUser: true
 
   - name: ~/winget
     description: Install Python 3
     parameters:
       package: Python.Python.3.12
-      runAsUser: true
 
   # --- Azure Enterprise Clients ---
   - name: ~/winget
     description: Install Azure CLI (supports AKS, Key Vault Premium, Managed HSM, Monitor, Defender, Redis, PostgreSQL, Azure Repos)
     parameters:
       package: Microsoft.AzureCLI
-      runAsUser: true
 
   - name: ~/winget
     description: Install Azure Storage Explorer (also available on AVD hosts per NP Section 2.3)
     parameters:
       package: Microsoft.AzureStorageExplorer
-      runAsUser: true
 
   - name: ~/winget
     description: Install OpenSSL (example custom app from NP Developer Guide Section 2.3)
     parameters:
       package: ShiningLight.OpenSSL.Light
-      runAsUser: true
 
   # --- Kubernetes & GitOps (AKS / ArgoCD) ---
   - name: ~/winget
     description: Install kubectl CLI for AKS management
     parameters:
       package: Kubernetes.kubectl
-      runAsUser: true
 
   - name: ~/winget
     description: Install kubelogin for Entra ID authentication to AKS
     parameters:
       package: Microsoft.Azure.Kubelogin
-      runAsUser: true
 
   - name: ~/winget
     description: Install Helm CLI for Kubernetes packaging
     parameters:
       package: Helm.Helm
-      runAsUser: true
 
   - name: ~/winget
     description: Install ArgoCD CLI for GitOps management
     parameters:
       package: Argoproj.ArgoCD
-      runAsUser: true
 
   # --- Database Client Tooling (Azure Database for PostgreSQL Flexible Server) ---
   - name: ~/winget
     description: Install PostgreSQL client tools (psql) for connecting to PostgreSQL Flexible Server via Private Endpoint / SAP
     parameters:
       package: PostgreSQL.PostgreSQL.16
-      runAsUser: true
 
   # --- Bicep CLI, Azure CLI Extensions, Git HTTPS/OAuth & VS Code Extensions ---
   - name: ~/powershell

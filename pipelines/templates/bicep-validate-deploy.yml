@@ -20,6 +20,9 @@ parameters:
   - name: poolName
     type: string
     default: ''
+  - name: envVars
+    type: object
+    default: {}
 
 stages:
   - stage: Validate
@@ -36,6 +39,7 @@ stages:
         steps:
           - task: AzureCLI@2
             displayName: 'Bicep Build & What-If'
+            env: ${{ parameters.envVars }}
             inputs:
               azureSubscription: ${{ parameters.azureServiceConnection }}
               scriptType: 'bash'
@@ -84,6 +88,7 @@ stages:
                 - checkout: self
                 - task: AzureCLI@2
                   displayName: 'Execute Bicep Deployment'
+                  env: ${{ parameters.envVars }}
                   inputs:
                     azureSubscription: ${{ parameters.azureServiceConnection }}
                     scriptType: 'bash'

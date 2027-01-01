@@ -25,3 +25,6 @@ extends:
     parametersFile: 'infra/subscriptions/app-dev/main.bicepparam'
     environmentName: 'Application-Development'
     poolName: 'mdp-npce-dev'
+    envVars:
+      SQL_ADMIN_PASSWORD_DEV: $(SQL_ADMIN_PASSWORD_DEV)
+      VM_SSH_PUBLIC_KEY_DEV: $(VM_SSH_PUBLIC_KEY_DEV)

@@ -112,6 +112,9 @@ userTasks:
     description: Configure Bicep CLI, Azure CLI extensions for Enterprise PaaS services, Git HTTPS policy, and VS Code extensions
     parameters:
       command: |
+        # Refresh PATH so binaries installed by earlier ~/winget tasks (az, git, code) are found
+        $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
         # Bicep CLI
         az bicep install
 
